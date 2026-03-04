@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-hero, initial-scale=1.0">
+    <title>Donate - Beneva Trust</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: #fff;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 500px;
+        }
+
+        h2 { text-align: center; color: #333; margin-bottom: 5px; }
+        
+        /* New styling for the greeting */
+        .user-greeting {
+            text-align: center; color: #666; font-size: 1.1em;
+            margin-bottom: 25px; padding-bottom: 15px; border-bottom: 1px solid #eee;
+        }
+
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; color: #555; }
+        .form-group input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+
+        /* Anonymous Checkbox */
+        .anonymous-toggle { display: flex; align-items: center; margin-bottom: 25px; }
+        .anonymous-toggle input { width: auto; margin-right: 10px; }
+
+        /* --- NEW: Payment Cards Layout --- */
+        .payment-cards-container {
+            display: flex; gap: 15px; margin-bottom: 25px;
+        }
+        .payment-card {
+            flex: 1; padding: 20px; text-align: center;
+            border: 2px solid #ddd; border-radius: 15px; /* Rectangular rounded edges */
+            cursor: pointer; font-weight: bold; color: #555; background: #fafafa;
+            transition: all 0.3s ease;
+        }
+               
+        
+
+.payment-card:hover { border-color: #0d2c4d; background: #0d2c4d; color: white; transform: translateY(-2px); }
+        .payment-card.active { border-color: #0d2c4d; background: #0d2c4d; color: white; }
+
+        /* ... */
+
+        .btn-pay {
+            width: 100%; background: #0d2c4d; color: white; padding: 15px;
+            border: none; border-radius: 8px; font-size: 1.1em; cursor: pointer;
+            transition: opacity 0.3s; /* Changed from background to opacity for a smoother effect */
+        }
+        .btn-pay:hover { background: #0d2c4d; opacity: 0.9; } 
+
+        /* ... */
+
+        .btn-okay {
+            background: #0d2c4d; color: white; padding: 10px 20px; text-decoration: none;
+            border-radius: 5px; display: inline-block;
+            transition: opacity 0.3s;
+        }
+        .btn-okay:hover { background: #0d2c4d; opacity: 0.9; }
+
+        /* The Rounded Payment Containers */
+        .payment-container {
+            border: 2px solid #0d2c4d; border-radius: 15px;
+            padding: 20px; margin-bottom: 20px;
+            display: none; background-color: #f9fbff;
+        }
+
+        
+
+        /* --- Success / Loading Screen Styles --- */
+        #success-screen { display: none; text-align: center; }
+        .success-animation { margin: 20px auto; }
+        .checkmark {
+            width: 80px; height: 80px; border-radius: 50%;
+            display: block; stroke-width: 4; stroke: #4bb71b; stroke-miterlimit: 10;
+            box-shadow: inset 0px 0px 0px #4bb71b; animation: fill .4s ease-in-out .4s forwards, scale .3s ease-in-out .9s both;
+            position: relative; top: 5px; right: 5px; margin: 0 auto;
+        }
+        .checkmark__circle {
+            stroke-dasharray: 166; stroke-dashoffset: 166; stroke-width: 4; stroke-miterlimit: 10;
+            stroke: #4bb71b; fill: none; animation: stroke .6s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+        }
+        .checkmark__check {
+            transform-origin: 50% 50%; stroke-dasharray: 48; stroke-dashoffset: 48;
+            animation: stroke .3s cubic-bezier(0.65, 0, 0.45, 1) .8s forwards;
+        }
+
+        @keyframes stroke { 100% { stroke-dashoffset: 0; } }
+        @keyframes scale { 0%, 100% { transform: none; } 50% { transform: scale3d(1.1, 1.1, 1); } }
+        @keyframes fill { 100% { box-shadow: inset 0px 0px 0px 30px #4bb71b; } }
+
+        .receipt-details {
+            background: #f8f8f8; padding: 20px; border-radius: 10px; text-align: left;
+            margin-bottom: 20px; font-family: monospace; font-size: 14px;
+        }
+        .btn-okay {
+            background: #0d2c4d; color: white; padding: 10px 20px; text-decoration: none;
+            border-radius: 5px; display: inline-block;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    
+    <div id="donation-form-container">
+        <h2>Make a Donation</h2>
+        <h4 id="selected-cause-display" style="text-align: center; color: #0d2c4d; margin-top: 5px; margin-bottom: 10px;"></h4>
+        
+        <div class="user-greeting" id="greeting-display">Loading user...</div>
+
+        <form id="donation-form">
+            
+            <div class="form-group">
+                <label>Amount (INR)</label>
+                <input type="number" id="amount" required placeholder="500">
+            </div>
+
+            <label style="font-weight: bold; color: #555; display: block; margin-bottom: 10px;">Select Payment Method</label>
+            <div class="payment-cards-container">
+                <div class="payment-card" id="card-account" onclick="selectPayment('Account')">Bank Account</div>
+                <div class="payment-card" id="card-upi" onclick="selectPayment('UPI')">UPI</div>
+            </div>
+            
+            <input type="hidden" id="selectedPaymentMethod" required>
+
+            <div class="anonymous-toggle">
+                <input type="checkbox" id="isAnonymous">
+                <label for="isAnonymous">Make my donation anonymous (Mask details)</label>
+            </div>
+
+            <div id="bank-container" class="payment-container">
+                <h3 style="margin-top:0;">Bank Details</h3>
+                <div class="form-group"><label>Account Holder Name</label><input type="text" id="accountHolderName"></div>
+                <div class="form-group"><label>Bank Name</label><input type="text" id="bankName"></div>
+                <div class="form-group"><label>Account Number</label><input type="text" id="accountNumber"></div>
+                <div class="form-group"><label>Phone Number</label><input type="text" id="bankPhoneNumber"></div>
+            </div>
+
+            <div id="upi-container" class="payment-container">
+                <h3 style="margin-top:0;">UPI Details</h3>
+                <div class="form-group"><label>UPI ID</label><input type="text" id="upiId" placeholder="username@bank"></div>
+                <div class="form-group"><label>Phone Number</label><input type="text" id="upiPhoneNumber"></div>
+            </div>
+
+            <button type="submit" class="btn-pay">Pay Now</button>
+        </form>
+    </div>
+
+    <div id="success-screen">
+        <div class="success-animation">
+            <svg class="checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+                <circle class="checkmark__circle" cx="26" cy="26" r="25" fill="none"/>
+                <path class="checkmark__check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+            </svg>
+        </div>
+        <h2>Payment Done</h2>
+        <div class="receipt-details" id="receipt-output"></div>
+        <a href="index1.html" class="btn-okay">Okay</a>
+    </div>
+
+</div>
+
+<script>
+    // --- 1. Fetch Logged-In User Data ---
+    let loggedInUser = JSON.parse(localStorage.getItem('benevaPrototypeUser'));
+    
+    // If no one is logged in, default to a Guest so the prototype doesn't break
+    if (!loggedInUser) {
+        loggedInUser = { name: "Guest User", email: "guest@example.com", phone: "0000000000" };
+    }
+    
+    // Display their name at the top
+    document.getElementById('greeting-display').innerHTML = `Donating as: <strong>${loggedInUser.name}</strong>`;
+
+    // --- 2. Cause Display Logic ---
+    const urlParams = new URLSearchParams(window.location.search);
+    const causeName = urlParams.get('cause');
+    if (causeName) {
+        document.getElementById('selected-cause-display').innerText = "Supporting: " + causeName;
+    }
+
+    // --- 3. Card Selection Logic ---
+    function selectPayment(method) {
+        // Save the selection in the hidden input
+        document.getElementById('selectedPaymentMethod').value = method;
+        
+        // Remove active class from both cards
+        document.getElementById('card-account').classList.remove('active');
+        document.getElementById('card-upi').classList.remove('active');
+        
+        // Add active class and show corresponding container
+        if (method === 'Account') {
+            document.getElementById('card-account').classList.add('active');
+            document.getElementById('bank-container').style.display = 'block';
+            document.getElementById('upi-container').style.display = 'none';
+        } else if (method === 'UPI') {
+            document.getElementById('card-upi').classList.add('active');
+            document.getElementById('bank-container').style.display = 'none';
+            document.getElementById('upi-container').style.display = 'block';
+        }
+    }
+
+    // Helper functions to mask data
+    // Replace the old masking functions with these fully hidden versions:
+
+function maskString(str) {
+    if (!str) return '';
+    // Returns 8 asterisks regardless of the original text length
+    return '********'; 
+}
+
+function maskUpi(upi) {
+    if (!upi) return '';
+    // Fully masks the UPI ID without revealing the bank domain
+    return '********'; 
+}
+
+    // --- 4. Handle Submit ---
+    document.getElementById('donation-form').addEventListener('submit', function(e) {
+        e.preventDefault(); 
+
+        const paymentMethod = document.getElementById('selectedPaymentMethod').value;
+        if (!paymentMethod) {
+            alert('Please select a payment method by clicking one of the cards!');
+            return;
+        }
+
+        const isAnonymous = document.getElementById('isAnonymous').checked;
+
+        // Gather base donation data using Local Storage info!
+        const donationData = {
+            donorName: loggedInUser.name, 
+            donorEmail: loggedInUser.email, 
+            amount: parseFloat(document.getElementById('amount').value),
+            currency: "INR",
+            paymentMethod: paymentMethod
+        };
+
+        let paymentData = {};
+        if (paymentMethod === 'Account') {
+            paymentData = {
+                accountHolderName: document.getElementById('accountHolderName').value,
+                bankName: document.getElementById('bankName').value,
+                accountNumber: document.getElementById('accountNumber').value,
+                phoneNumber: document.getElementById('bankPhoneNumber').value
+            };
+        } else {
+            paymentData = {
+                upiId: document.getElementById('upiId').value,
+                phoneNumber: document.getElementById('upiPhoneNumber').value
+            };
+        }
+
+        // --- SAVE TO LOCAL STORAGE FOR ADMIN ---
+        const causeFromUrl = causeName || 'General Fund';
+        let identifier = paymentMethod === 'Account' ? paymentData.accountNumber : paymentData.upiId;
+
+        const finalDonationRecord = {
+            cause: causeFromUrl,
+            donorName: donationData.donorName, // Taken from login info
+            amount: donationData.amount,
+            isAnonymous: isAnonymous,
+            paymentMethod: paymentMethod,
+            paymentIdentifier: identifier
+        };
+
+        let allDonations = JSON.parse(localStorage.getItem('benevaDonations')) || [];
+        allDonations.push(finalDonationRecord);
+        localStorage.setItem('benevaDonations', JSON.stringify(allDonations));
+
+
+        // Hide form, show success
+        document.getElementById('donation-form-container').style.display = 'none';
+        document.getElementById('success-screen').style.display = 'block';
+
+        // Generate Receipt Display
+        let receiptHTML = `<strong>Amount:</strong> ₹${donationData.amount}<br>`;
+        receiptHTML += `<strong>Method:</strong> ${paymentMethod}<br><br>`;
+
+        if (isAnonymous) {
+            receiptHTML += `<strong>Name:</strong> ${maskString(donationData.donorName)}<br>`;
+            if (paymentMethod === 'Account') {
+                receiptHTML += `<strong>Account No:</strong> ${maskString(paymentData.accountNumber)}<br>`;
+                receiptHTML += `<strong>Phone:</strong> ${maskString(paymentData.phoneNumber)}<br>`;
+            } else {
+                receiptHTML += `<strong>UPI ID:</strong> ${maskUpi(paymentData.upiId)}<br>`;
+                receiptHTML += `<strong>Phone:</strong> ${maskString(paymentData.phoneNumber)}<br>`;
+            }
+        } else {
+            receiptHTML += `<strong>Name:</strong> ${donationData.donorName}<br>`;
+            if (paymentMethod === 'Account') {
+                receiptHTML += `<strong>Account No:</strong> ${paymentData.accountNumber}<br>`;
+                receiptHTML += `<strong>Bank:</strong> ${paymentData.bankName}<br>`;
+                receiptHTML += `<strong>Phone:</strong> ${paymentData.phoneNumber}<br>`;
+            } else {
+                receiptHTML += `<strong>UPI ID:</strong> ${paymentData.upiId}<br>`;
+                receiptHTML += `<strong>Phone:</strong> ${paymentData.phoneNumber}<br>`;
+            }
+        }
+
+        document.getElementById('receipt-output').innerHTML = receiptHTML;
+    });
+</script>
+
+</body>
+</html>

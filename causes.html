@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-hero, initial-scale=1.0">
+    <title>Choose a Cause - Beneva Trust</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #fff; margin: 0; padding: 40px; }
+        h1 { text-align: center; color: #333; margin-bottom: 40px; }
+
+        /* --- The Grid (2 in a row) --- */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr); /* Exactly 2 columns */
+            gap: 30px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        /* --- Individual Card Styling --- */
+        .ngo-card {
+            background: #fff;
+            border-radius: 15px; /* Rounded edges */
+            display: flex; /* Puts image on left, text on right */
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            height: 150px;
+        }
+
+        /* The Hover "Pop Up" Effect */
+        .ngo-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 20px rgba(0,0,0,0.15);
+        }
+
+        .card-image-left {
+            width: 40%;
+            background-color: #ddd; /* Placeholder for image */
+            display: flex; justify-content: center; align-items: center;
+            color: #888; font-size: 0.9em;
+        }
+
+        .card-content {
+            width: 60%; padding: 20px;
+            display: flex; flex-direction: column; justify-content: center;
+        }
+        .card-title { margin: 0 0 10px 0; font-size: 1.2em; color: #333; }
+        .know-more-btn {
+            color: #0d2c4d; text-decoration: none; font-weight: bold; cursor: pointer;
+            align-self: flex-start; margin-top: auto;
+        }
+        .know-more-btn:hover { text-decoration: underline; }
+
+        /* --- The Expanded Card Modal --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); display: none; 
+            justify-content: center; align-items: center; z-index: 1000;
+        }
+        .expanded-card {
+            background: #fff; border-radius: 20px; width: 90%; max-width: 500px;
+            padding: 30px; text-align: center; position: relative;
+        }
+        .close-modal {
+            position: absolute; top: 15px; right: 20px;
+            font-size: 1.5em; cursor: pointer; color: #888;
+        }
+        .modal-image-top {
+            width: 100%; height: 200px; background-color: #ccc;
+            border-radius: 10px; margin-bottom: 20px;
+            display: flex; justify-content: center; align-items: center; color: #666;
+        }
+        .modal-title { margin-bottom: 15px; color: #222; }
+        .modal-text { color: #555; margin-bottom: 30px; line-height: 1.5; }
+        
+        .donate-final-btn {
+            background: #0d2c4d; color: white; border: none; padding: 15px 30px;
+            font-size: 1.1em; border-radius: 10px; cursor: pointer; transition: 0.3s;
+        }
+        .donate-final-btn:hover { background: #0d2c4d; }
+
+    </style>
+</head>
+<body>
+
+    <h1>Select a Cause to Support</h1>
+
+    <div class="cards-grid" id="ngo-grid"></div>
+
+    <div class="modal-overlay" id="ngo-modal">
+        <div class="expanded-card">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+           <img id="modal-image" class="modal-image-top" style="object-fit: cover;" src="" alt="Cause Image">
+            <h2 class="modal-title" id="modal-title">NGO Name</h2>
+            <p class="modal-text" id="modal-description">Detailed information about what this specific NGO does, who they help, and why they need your donation right now.</p>
+            <button class="donate-final-btn" onclick="proceedToDonate()">Donate Now</button>
+        </div>
+    </div>
+
+    <script>
+        // 1. Generate 16 dummy NGOs
+        // 1. The 16 Specific Causes & NGOs
+        const ngoData = [
+            // --- CHILD PROTECTION ---
+            { 
+                id: 1, 
+                name: "Safe Steps Alliance", 
+                img: "c1.png",
+                longDesc: "Dedicated to rescuing children from exploitative labor and trafficking. Safe Steps provides secure transition homes, legal advocacy, and trauma-informed counseling to help children reclaim their childhoods." 
+            },
+            { 
+                id: 2, 
+                name: "Guardian Wings", 
+                img: "c2.png",
+                longDesc: "Guardian Wings operates 24/7 emergency helplines and crisis intervention centers for abused and neglected children, ensuring immediate removal from dangerous environments and placement into safe care." 
+            },
+            { 
+                id: 3, 
+                name: "Little Voices Network", 
+                img: "c3.png",
+                longDesc: "Focusing on mental health and anti-bullying, this initiative provides free counseling and advocacy programs in schools to protect children from psychological harm and digital abuse." 
+            },
+
+            // --- QUALITY EDUCATION ---
+            { 
+                id: 4, 
+                name: "Bright Minds Initiative", 
+                img: "c4.png",
+                longDesc: "Bridging the educational gap by equipping underfunded rural classrooms with modern learning materials, textbooks, and proper desks to ensure every child has an environment conducive to learning." 
+            },
+            { 
+                id: 5, 
+                name: "Code for Kids Foundation", 
+                img: "c5.png",
+                longDesc: "Bringing STEM and digital literacy to marginalized communities. We provide refurbished laptops and basic coding bootcamps to prepare disadvantaged youth for the modern digital economy." 
+            },
+            { 
+                id: 6, 
+                name: "Global Readers Project", 
+                img: "c6.png",
+                longDesc: "Believing that literacy is the ultimate equalizer, this project builds community libraries and runs after-school reading camps to foster a lifelong love of reading in early childhood." 
+            },
+            { 
+                id: 7, 
+                name: "Sunrise Inclusive Education", 
+                img: "c7.png",
+                longDesc: "Dedicated to children with physical and learning disabilities. Sunrise provides specialized learning equipment, wheelchair-accessible transport, and trained special educators to mainstream schools." 
+            },
+
+            // --- HEALTH & NUTRITION ---
+            { 
+                id: 8, 
+                name: "Nourish Tomorrow", 
+                img: "c8.png",
+                longDesc: "No child can learn on an empty stomach. Nourish Tomorrow partners with local schools to provide free, highly nutritious, locally-sourced lunches to students living below the poverty line." 
+            },
+            { 
+                id: 9, 
+                name: "Healthy Horizons Clinic", 
+                img: "c9.png",
+                longDesc: "A mobile healthcare initiative that travels to remote villages and slums, providing free pediatric checkups, essential immunizations, and basic medicines to children who have never seen a doctor." 
+            },
+            { 
+                id: 10, 
+                name: "Clean Water Coalition", 
+                img: "c10.png",
+                longDesc: "Focusing on disease prevention, this group installs advanced water purification systems and sanitary latrines in rural schools, drastically reducing waterborne illnesses and keeping kids in class." 
+            },
+
+            // --- SHELTER & CARE ---
+            { 
+                id: 11, 
+                name: "Haven of Hope", 
+                img: "c11.png",
+                longDesc: "A network of family-style orphanages that move away from institutional care. Haven of Hope places children in small, loving homes with dedicated caregivers to simulate a real family environment." 
+            },
+            { 
+                id: 12, 
+                name: "Warm Hearts Shelter", 
+                img: "c12.png",
+                longDesc: "Providing immediate emergency housing, warm beds, and hot meals for youth displaced by natural disasters, sudden poverty, or domestic crises, ensuring they never have to sleep on the streets." 
+            },
+            { 
+                id: 13, 
+                name: "The Family Bridge", 
+                img: "c13.png",
+                longDesc: "Working to prevent homelessness before it starts. The Family Bridge provides temporary rental assistance and childcare support to vulnerable single-parent families on the brink of eviction." 
+            },
+
+            // --- YOUTH EMPOWERMENT ---
+            { 
+                id: 14, 
+                name: "Future Leaders Academy", 
+                img: "c14.png",
+                longDesc: "An intensive mentorship and leadership training program for older teens in inner-city areas. It focuses on public speaking, financial literacy, and college-prep guidance to break the cycle of poverty." 
+            },
+            { 
+                id: 15, 
+                name: "Skill Builders Trust", 
+                img: "c15.png",
+                longDesc: "Providing hands-on vocational training for youths who cannot afford traditional college. Courses include carpentry, basic electronics, and tailoring, ensuring they graduate with employable skills." 
+            },
+            { 
+                id: 16, 
+                name: "Girls Dream Big", 
+                img: "c16.png",
+                longDesc: "A specialized initiative focused on empowering young girls through sports, self-defense classes, and academic scholarships, building their confidence and challenging gender inequalities in their communities." 
+            }
+        ];
+
+        // 2. Render the 16 cards into the grid
+        
+        const grid = document.getElementById('ngo-grid');
+        ngoData.forEach(ngo => {
+            const card = document.createElement('div');
+            card.className = 'ngo-card';
+            card.innerHTML = `
+                <img src="${ngo.img}" alt="${ngo.name}" class="card-image-left" style="object-fit: cover;">
+                
+                <div class="card-content">
+                    <h3 class="card-title">${ngo.name}</h3>
+                    <a class="know-more-btn" onclick="openModal('${ngo.name}', '${ngo.longDesc}', '${ngo.img}')">Know More &rarr;</a>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+
+        // 3. Modal Logic
+        let selectedNgoName = ""; // To remember which one we clicked
+
+        function openModal(name, description, imageSrc) {
+            selectedNgoName = name; 
+            
+            // 1. Set the Title and Description
+            document.getElementById('modal-title').innerText = name;
+            document.getElementById('modal-description').innerText = description;
+            
+            // 2. Set the Image! (This catches c1.png and puts it in the modal)
+            document.getElementById('modal-image').src = imageSrc; 
+            
+            // 3. Show the modal
+            document.getElementById('ngo-modal').style.display = 'flex';
+        }
+        function closeModal() {
+            document.getElementById('ngo-modal').style.display = 'none';
+        }
+
+        // 4. Pass the Data to the Donate Page!
+        function proceedToDonate() {
+            // We use URL parameters (e.g., donate.html?cause=Charity Cause #1)
+            window.location.href = `donate.html?cause=${encodeURIComponent(selectedNgoName)}`;
+        }
+    </script>
+</body>
+</html>

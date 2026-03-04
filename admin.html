@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-hero, initial-scale=1.0">
+    <title>Admin Dashboard - Beneva Trust</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* --- Global font and background (Matched to homepage) --- */
+        body { font-family: Arial, sans-serif; margin: 0; background-color: #ffffff; color: #333; }
+        
+        /* --- Navigation Bar (Light pastel blue with Navy text) --- */
+        .admin-nav {
+            background-color: #eef5ff; /* Matches the homepage header */
+            padding: 15px 30px;
+            display: flex; gap: 20px; align-items: center; 
+        }
+        .admin-nav h2 { margin: 0; margin-right: 40px; color: #1a365d; /* Dark Navy */ }
+        
+        .nav-btn {
+            background: none; border: none; color: #1a365d; font-size: 1.1em;
+            cursor: pointer; padding: 10px 15px; border-radius: 5px; transition: 0.3s;
+            font-weight: bold;
+        }
+        .nav-btn:hover { background-color: rgba(26, 54, 93, 0.1); }
+        
+        /* Active tab matches the "Donate Now" button style */
+        .nav-btn.active { background-color: #1a365d; color: white; }
+        
+        /* Logout button styled like "Donate Now" */
+        .logout-btn { margin-left: auto; background-color: #1a365d; color: white; }
+        .logout-btn:hover { background-color: #0d213f; color: white; }
+
+        /* --- Main Content Area --- */
+        .content-area { padding: 40px; max-width: 1200px; margin: 0 auto; }
+        .view-section { display: none; }
+        .view-section.active { display: block; }
+
+        h2 { color: #1a365d; } /* All section titles are navy */
+
+        /* --- Graph Section --- */
+        .chart-container {
+            background: white; padding: 30px; border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid #eee;
+        }
+
+        /* --- Donations Cards Section --- */
+        .donations-grid { display: flex; flex-direction: column; gap: 20px; }
+        .donation-card {
+            background: white; padding: 25px; border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05); 
+            border-left: 6px solid #1a365d; /* Changed accent color to Navy */
+            border-top: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .donation-info h3 { margin: 0 0 10px 0; color: #1a365d; }
+        .donation-info p { margin: 5px 0; color: #555; }
+        .donation-amount { font-size: 1.5em; font-weight: bold; color: #28a745; }
+        .masked-text { color: #888; font-family: monospace; letter-spacing: 2px; }
+
+        /* --- Rules Section --- */
+        .rule-item {
+            display: flex; align-items: center; gap: 30px; margin-bottom: 40px;
+            background: white; padding: 20px; border-radius: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05); border: 1px solid #eee;
+        }
+        .rule-img {
+            width: 120px; height: 120px; background-color: #eef5ff;
+            border-radius: 10px; display: flex; justify-content: center;
+            align-items: center; color: #1a365d; flex-shrink: 0; font-weight: bold;
+        }
+        .rule-text h3 { margin-top: 0; color: #1a365d; }
+        .rule-text p { color: #555; line-height: 1.6; }
+    </style>
+</head>
+<body>
+
+    <nav class="admin-nav">
+        <h2>Beneva Trust</h2>
+        <button class="nav-btn active" onclick="switchTab('dashboard-view', this)">Dashboard</button>
+        <button class="nav-btn" onclick="switchTab('donations-view', this)">Show Donations</button>
+        <button class="nav-btn" onclick="switchTab('rules-view', this)">Rules & Regulations</button>
+        <button class="nav-btn" onclick="switchTab('pending-view', this)">Pending Donations</button>
+        
+        <button class="nav-btn logout-btn" onclick="window.location.href='login.html'">Logout</button>
+    </nav>
+
+    <div class="content-area">
+
+        <div id="dashboard-view" class="view-section active">
+            <h2>Donations Overview</h2>
+            <div class="chart-container">
+                <canvas id="donationChart" height="100"></canvas>
+            </div>
+        </div>
+
+        <div id="donations-view" class="view-section">
+            <h2>Recorded Donations</h2>
+            <div class="donations-grid" id="donations-container">
+                </div>
+        </div>
+
+        <div id="rules-view" class="view-section">
+            <h2>Administration Rules & Regulations</h2>
+            
+           
+            
+            <div class="rule-item">
+                <img src="rule1.png" alt="Data Privacy" class="rule-img" style="object-fit: cover;">
+                <div class="rule-text">
+                    <h3>1. Data Privacy & Masking Strictness</h3>
+                    <p>Administrators must never attempt to unmask or bypass the anonymity settings selected by a donor. If a user selects 'Anonymous', their banking and personal identity must remain encrypted on all visible front-facing dashboards to comply with our privacy standards.</p>
+                </div>
+            </div>
+
+            <div class="rule-item">
+                <img src="rule2.png" alt="NGO Allocation" class="rule-img" style="object-fit: cover;">
+                <div class="rule-text">
+                    <h3>2. Verification of NGO Allocation</h3>
+                    <p>Funds must be strictly routed to the specific NGO or Cause selected by the user during the donation process. Reallocation of funds to a different cause requires documented consent from the original donor.</p>
+                </div>
+            </div>
+
+            <div class="rule-item">
+                <img src="rule3.png" alt="Fraud Monitoring" class="rule-img" style="object-fit: cover;">
+                <div class="rule-text">
+                    <h3>3. Fraud Monitoring & Reporting</h3>
+                    <p>Any suspicious transactions, particularly abnormally large unverified UPI transfers, must be flagged in the 'Pending' tab. Do not approve these transactions without cross-referencing with the payment gateway.</p>
+                </div>
+            </div>
+
+            <div class="rule-item">
+                <img src="rule4.png" alt="User Account Management" class="rule-img" style="object-fit: cover;">
+                <div class="rule-text">
+                    <h3>4. User Account Management</h3>
+                    <p>Admins are responsible for maintaining the integrity of registered user accounts. Under no circumstances should an admin alter a user's registered phone number or email address without a direct, verified request from the user.</p>
+                </div>
+            </div>
+
+            <div class="rule-item">
+                <img src="rule5.png" alt="Timely Processing" class="rule-img" style="object-fit: cover;">
+                <div class="rule-text">
+                    <h3>5. Timely Processing</h3>
+                    <p>All pending donations must be reviewed and moved to the finalized 'Show Donations' ledger within 48 business hours to ensure accurate financial reporting and to trigger the automated thank-you receipt to the donor.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="pending-view" class="view-section">
+            <h2>Pending Donations</h2>
+            <p style="color: #666;">This module is currently under construction. Pending gateway approvals will appear here.</p>
+        </div>
+
+    </div>
+
+    <script>
+        // --- Tab Switching Logic ---
+        function switchTab(tabId, btnElement) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            btnElement.classList.add('active');
+        }
+
+        // --- Render the Graph (Updated to Navy Blue Theme) ---
+        const ctx = document.getElementById('donationChart').getContext('2d');
+        const donationChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['2021', '2022', '2023', '2024', '2025', '2026'],
+                datasets: [{
+                    label: 'Number of Donations',
+                    data: [120, 190, 300, 450, 600, 850],
+                    borderColor: '#1a365d', /* Navy Blue Line */
+                    backgroundColor: 'rgba(26, 54, 93, 0.1)', /* Light Navy Fill */
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            afterLabel: function(context) {
+                                const amounts = ['₹50,000', '₹1,20,000', '₹3,50,000', '₹5,000,000', '₹8,50,000', '₹12,00,000'];
+                                return 'Total Amount: ' + amounts[context.dataIndex];
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // --- STRICT FULL MASKING LOGIC ---
+        function maskString(str) {
+            if (!str) return '';
+            return '********'; // Always returns pure asterisks
+        }
+
+        function loadDonations() {
+            const container = document.getElementById('donations-container');
+            const donations = JSON.parse(localStorage.getItem('benevaDonations')) || [];
+
+            if (donations.length === 0) {
+                container.innerHTML = '<p style="color: #666;">No donations recorded yet. Go make a test donation!</p>';
+                return;
+            }
+
+            container.innerHTML = ''; 
+
+            donations.forEach(donation => {
+                let detailsHtml = '';
+
+                if (donation.isAnonymous) {
+                    detailsHtml = `
+                        <p><strong>Donor Name:</strong> <span class="masked-text">${maskString(donation.donorName)}</span></p>
+                        <p><strong>Account/UPI:</strong> <span class="masked-text">${maskString(donation.paymentIdentifier)}</span></p>
+                    `;
+                } else {
+                    detailsHtml = `
+                        <p><strong>Donor Name:</strong> ${donation.donorName}</p>
+                        <p><strong>Account/UPI:</strong> ${donation.paymentIdentifier}</p>
+                    `;
+                }
+
+                const card = `
+                    <div class="donation-card">
+                        <div class="donation-info">
+                            <h3>Cause: ${donation.cause}</h3>
+                            ${detailsHtml}
+                            <p><strong>Method:</strong> ${donation.paymentMethod}</p>
+                        </div>
+                        <div class="donation-amount">
+                            ₹${donation.amount}
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += card;
+            });
+        }
+
+        window.onload = loadDonations;
+    </script>
+</body>
+</html>

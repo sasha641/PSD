@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-hero, initial-scale=1.0">
+    <title>Login - Beneva Trust</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #181965;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* The Main Instagram-Style Container */
+        .auth-container {
+            display: flex;
+            width: 850px;
+            height: 550px;
+            background: #fff;
+            border: 1px solid #dbdbdb;
+            border-radius: 15px; /* Rounded edges */
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        /* Left Side: Image */
+        .auth-image {
+            width: 50%;
+            background-color: #eaeaea; /* Placeholder color */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #888;
+        }
+        /* To use a real image, you would add an img tag here or use background-image in CSS */
+
+        /* Right Side: Dynamic Forms */
+        .auth-form-area {
+            width: 50%;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+        }
+
+        h2 { text-align: center; color: #333; margin-top: 0; }
+        .logo-text { text-align: center; font-size: 1.8em; font-weight: bold; margin-bottom: 20px; color: #181965; }
+
+        /* Hide views by default */
+        .view { display: none; }
+        .active-view { display: block; }
+
+        /* Form Elements */
+        .form-group { margin-bottom: 15px; }
+        .form-group input, .form-group select {
+            width: 100%; padding: 12px; border: 1px solid #dbdbdb; 
+            border-radius: 5px; box-sizing: border-box; background: #fafafa;
+        }
+        .form-group input:focus, .form-group select:focus {
+            outline: none; border-color: #a8a8a8;
+        }
+
+        /* Buttons */
+        .btn {
+            width: 100%; padding: 12px; background: #181965; color: white;
+            border: none; border-radius: 5px; font-weight: bold; cursor: pointer;
+            margin-top: 10px; transition: 0.3s;
+        }
+        .btn:hover { background: #0056b3; }
+        
+        /* Role Selection Boxes */
+        .role-box {
+            border: 2px solid #dbdbdb; padding: 20px; text-align: center;
+            border-radius: 10px; margin-bottom: 20px; cursor: pointer;
+            font-size: 1.2em; font-weight: bold; color: #555; transition: 0.3s;
+        }
+        .role-box:hover { border-color: #e6f2ff; color: #555; background: #f0f7ff; }
+
+        /* Text Links */
+        .text-link {
+            text-align: center; margin-top: 20px; font-size: 0.9em; color: #555;
+        }
+        .text-link a { color: #181965; text-decoration: none; font-weight: bold; cursor: pointer; }
+        
+        .back-btn {
+            background: none; border: none; color: #888; cursor: pointer;
+            position: absolute; top: 20px; left: 20px; font-size: 1em;
+        }
+        .back-btn:hover { color: #333; }
+
+    </style>
+</head>
+<body>
+
+    <div class="auth-container">
+        
+        <div class="auth-image">
+            <img src="loginPhoto.png" alt="Beneva Trust" style="width: 100%; height: 100%; object-fit: cover;">
+        </div>
+
+        <div class="auth-form-area">
+            
+
+            <div id="view-roles" class="view active-view">
+                <h2>Welcome Back</h2>
+                <p style="text-align: center; color: #666; margin-bottom: 30px;">Please select your role to continue.</p>
+                <div class="role-box" onclick="switchView('view-user-login')">User</div>
+                <div class="role-box" onclick="switchView('view-admin-login')">Admin</div>
+            </div>
+
+            <div id="view-user-login" class="view">
+                <button class="back-btn" onclick="switchView('view-roles')">&larr; Back</button>
+                <h2>User Login</h2>
+                <form id="userLoginForm">
+                    <div class="form-group">
+                        <input type="text" id="loginName" placeholder="Enter Name" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="password" id="loginPass" placeholder="Enter Password" required>
+                    </div>
+                    <button type="submit" class="btn">Login</button>
+                </form>
+                <div class="text-link">
+                    Don't have an account? <a onclick="switchView('view-user-register')">Register now</a>
+                </div>
+            </div>
+
+            <div id="view-user-register" class="view">
+                <button class="back-btn" onclick="switchView('view-user-login')">&larr; Back</button>
+                <h2>Create Account</h2>
+                <form id="userRegisterForm">
+                    <div class="form-group"><input type="text" id="regName" placeholder="Enter Name" required></div>
+                    <div class="form-group"><input type="email" id="regEmail" placeholder="Enter Email" required></div>
+                    <div class="form-group"><input type="tel" id="regPhone" placeholder="Enter Phone" required></div>
+                    <div class="form-group"><input type="password" id="regPass" placeholder="Enter Password" required></div>
+                    <button type="submit" class="btn">Register</button>
+                </form>
+                <div class="text-link">
+                    Already have an account? <a onclick="switchView('view-user-login')">Log in</a>
+                </div>
+            </div>
+
+            <div id="view-admin-login" class="view">
+                <button class="back-btn" onclick="switchView('view-roles')">&larr; Back</button>
+                <h2>Admin Login</h2>
+                <form id="adminLoginForm">
+                    <div class="form-group">
+                        <select id="adminUsername" required>
+                            <option value="" disabled selected>Select Username</option>
+                            <option value="adminOffice">adminOffice</option>
+                            <option value="mainOffice">mainOffice</option>
+                            <option value="paymentOffice">paymentOffice</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <input type="password" id="adminPass" placeholder="Enter Password" required>
+                    </div>
+                    <button type="submit" class="btn">Access Dashboard</button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // --- 1. View Switching Logic ---
+        function switchView(viewId) {
+            // Hide all views
+            const views = document.querySelectorAll('.view');
+            views.forEach(view => view.classList.remove('active-view'));
+            // Show the target view
+            document.getElementById(viewId).classList.add('active-view');
+        }
+
+        // --- 2. User Registration (Local Storage) ---
+        document.getElementById('userRegisterForm').addEventListener('submit', function(e) {
+            e.preventDefault(); // Stop page reload
+
+            // Gather data
+            const user = {
+                name: document.getElementById('regName').value,
+                email: document.getElementById('regEmail').value,
+                phone: document.getElementById('regPhone').value,
+                pass: document.getElementById('regPass').value
+            };
+
+            // Save to Local Storage (Simulating a database for the prototype)
+            localStorage.setItem('benevaPrototypeUser', JSON.stringify(user));
+            
+            alert('Registration successful! Please log in.');
+            this.reset(); // Clear the form
+            switchView('view-user-login'); // Send them back to login
+        });
+
+        // --- 3. User Login Verification ---
+        document.getElementById('userLoginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const inputName = document.getElementById('loginName').value;
+            const inputPass = document.getElementById('loginPass').value;
+
+            // Retrieve saved user from Local Storage
+            const savedUserStr = localStorage.getItem('benevaPrototypeUser');
+            
+            if (savedUserStr) {
+                const savedUser = JSON.parse(savedUserStr);
+                
+                // Check if credentials match
+                if (inputName === savedUser.name && inputPass === savedUser.pass) {
+                    alert('Login successful! Redirecting to homepage...');
+                    window.location.href = 'index1.html'; // REDIRECT TO HOME
+                } else {
+                    alert('Invalid name or password. Please try again.');
+                }
+            } else {
+                alert('No account found. Please register first.');
+            }
+        });
+
+        // --- 4. Admin Login Logic ---
+        // --- 4. Admin Login Logic ---
+        document.getElementById('adminLoginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const selectedRole = document.getElementById('adminUsername').value;
+            const adminPass = document.getElementById('adminPass').value;
+
+            // Strict checking as requested
+            if (adminPass === 'admin') {
+                window.location.href = 'admin.html'; // This redirects to your new dashboard!
+            } else {
+                alert('Access Denied: Incorrect Admin Password.');
+            }
+        });
+    </script>
+</body>
+</html>
